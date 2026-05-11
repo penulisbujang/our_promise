@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Mitha 🌸</title>
+
+  <!-- ============================================================
+       FONTS — Google Fonts
+       'Caveat'    → handwritten/poetry feel
+       'Quicksand' → soft, round UI text
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — tweak anything here to retheme the whole app
+       ============================================================ */
+    :root {
+      --pink-0: #fff0f5;
+      --pink-1: #ffd6e7;
+      --pink-2: #ffadd0;
+      --pink-3: #ff85b8;
+      --pink-4: #e8629a;
+      --pink-5: #c94580;
+      --gold:   #f5c842;
+      --gold-glow: #ffe082;
+      --cream:  #fffaf4;
+      --text-dark: #4a2040;
+      --text-mid:  #8b5a7a;
+      --text-soft: #c49ab5;
+      --radius-card: 20px;
+      --shadow-card: 0 8px 40px rgba(200, 70, 130, 0.18);
+      --font-hand: 'Caveat', cursive;
+      --font-ui:   'Quicksand', sans-serif;
+      --transition: 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-ui);
+      color: var(--text-dark);
+      background: linear-gradient(135deg, #fff0f7 0%, #fce4ec 40%, #ffd6e7 70%, #fff0f5 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       SAKURA CANVAS — behind everything
+       ============================================================ */
+    #sakura-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================================
+       VIEWS — login & main, shown/hidden via JS
+       ============================================================ */
+    .view {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* Initial hidden state for main view */
+    #main-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+    }
+
+    /* ============================================================
+       LOGIN CARD
+       ============================================================ */
+    #login-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1.5px solid rgba(255, 173, 208, 0.55);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 44px 36px 40px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    /* Top floral emoji row */
+    .login-emoji {
+      font-size: 2.2rem;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+      display: block;
+      animation: floatEmoji 3s ease-in-out infinite;
+    }
+
+    @keyframes floatEmoji {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    #login-card h1 {
+      font-family: var(--font-hand);
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      color: var(--pink-4);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    #login-card .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      margin-bottom: 30px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Form fields */
+    .field-group {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-mid);
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--pink-1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .field-group input::placeholder { color: var(--text-soft); }
+
+    .field-group input:focus {
+      border-color: var(--pink-3);
+      box-shadow: 0 0 0 3px rgba(255, 133, 184, 0.2);
+    }
+
+    /* Error message */
+    #login-error {
+      font-size: 0.82rem;
+      color: #d94f7e;
+      background: rgba(255, 173, 208, 0.25);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      display: none;
+      animation: shakeX 0.4s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-8px); }
+      40%       { transform: translateX(8px); }
+      60%       { transform: translateX(-5px); }
+      80%       { transform: translateX(5px); }
+    }
+
+    /* Login button */
+    #login-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--pink-3), var(--pink-4));
+      border: none;
+      border-radius: 14px;
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 20px rgba(232, 98, 154, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(232, 98, 154, 0.5);
+    }
+
+    #login-btn:active { transform: translateY(0); }
+
+    /* Ripple on login button */
+    #login-btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Footer hint on login */
+    .login-hint {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    /* ============================================================
+       AUDIO ELEMENT (hidden)
+       ============================================================ */
+    /* Place your romantic song src in the <audio> tag below */
+
+    /* ============================================================
+       MAIN VIEW HEADER
+       ============================================================ */
+    #main-view .site-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    #main-view .site-header .greeting-tag {
+      display: inline-block;
+      background: rgba(255, 214, 231, 0.55);
+      border: 1px solid var(--pink-2);
+      border-radius: 99px;
+      padding: 4px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pink-5);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    #main-view .site-header h1 {
+      font-family: var(--font-hand);
+      font-size: clamp(2.2rem, 7vw, 3.8rem);
+      color: var(--pink-4);
+      line-height: 1.15;
+      text-shadow: 0 2px 18px rgba(232, 98, 154, 0.18);
+    }
+
+    #main-view .site-header p {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      color: var(--text-mid);
+      max-width: 380px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Live date badge */
+    #date-badge {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid var(--pink-1);
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      color: var(--text-mid);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       POLAROID SECTION
+       ============================================================ */
+    .polaroid-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 14px 14px 52px;
+      border-radius: 4px;
+      box-shadow: 0 6px 30px rgba(180, 60, 120, 0.2), 0 2px 8px rgba(0,0,0,0.08);
+      width: clamp(140px, 38vw, 210px);
+      text-align: center;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Individual tilts */
+    .polaroid.tilt-left  { transform: rotate(-4deg); }
+    .polaroid.tilt-right { transform: rotate(3.5deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.04) !important;
+      box-shadow: 0 14px 44px rgba(180, 60, 120, 0.3), 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2;
+    }
+
+    /* Photo placeholder / real image */
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: linear-gradient(135deg, var(--pink-0), var(--pink-1));
+      /* placeholder texture */
+      border-radius: 2px;
+    }
+
+    /* Placeholder icon inside polaroid if no real img */
+    .polaroid-placeholder {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, #fce4ec, #f8bbd9);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--pink-3);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .polaroid-placeholder span.icon { font-size: 2.4rem; }
+
+    .polaroid-label {
+      position: absolute;
+      bottom: 12px;
+      left: 0; right: 0;
+      font-family: var(--font-hand);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-mid);
+    }
+
+    /* ---- Heart between polaroids ---- */
+    .heart-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 3;
+    }
+
+    .heart-beat {
+      font-size: 2.4rem;
+      animation: heartBeat 1.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 80, 140, 0.55));
+      cursor: default;
+      user-select: none;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1);    }
+      14%       { transform: scale(1.18); }
+      28%       { transform: scale(1);    }
+      42%       { transform: scale(1.14); }
+      70%       { transform: scale(1);    }
+    }
+
+    .distance-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--pink-4);
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       POETRY SECTION
+       ============================================================ */
+    .poetry-card {
+      width: 100%;
+      max-width: 620px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1.5px solid rgba(255, 173, 208, 0.45);
+      border-radius: 24px;
+      padding: clamp(28px, 6vw, 50px) clamp(24px, 6vw, 50px);
+      box-shadow: 0 8px 48px rgba(200, 70, 130, 0.12);
+      position: relative;
+      margin-bottom: 48px;
+      overflow: hidden;
+      animation: fadeUp 0.9s ease 0.2s both;
+    }
+
+    /* Decorative corner flourishes */
+    .poetry-card::before,
+    .poetry-card::after {
+      content: '🌸';
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0.45;
+    }
+    .poetry-card::before { top: 14px; left: 18px; }
+    .poetry-card::after  { bottom: 14px; right: 18px; }
+
+    .poetry-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pink-5);
+      background: rgba(255, 173, 208, 0.28);
+      border-radius: 99px;
+      padding: 3px 12px;
+      margin-bottom: 18px;
+    }
+
+    .poetry-title {
+      font-family: var(--font-hand);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      color: var(--pink-4);
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    /* ---- THE POEM TEXT ---- */
+    /* 👇 REPLACE THE TEXT INSIDE .poem-body WITH YOUR OWN POEM */
+    .poem-body {
+      font-family: var(--font-hand);
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      color: var(--text-mid);
+      line-height: 2;
+      white-space: pre-line;
+    }
+
+    .poem-body em {
+      color: var(--pink-4);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .poem-signature {
+      margin-top: 22px;
+      text-align: right;
+      font-family: var(--font-hand);
+      font-size: 1.05rem;
+      color: var(--pink-3);
+    }
+
+    /* ============================================================
+       VIRTUAL PINKY SWEAR SECTION
+       ============================================================ */
+    .pinky-section {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 173, 208, 0.5);
+      border-radius: 24px;
+      padding: clamp(24px, 5vw, 40px);
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      animation: fadeUp 0.9s ease 0.4s both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pinky-title {
+      font-family: var(--font-hand);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      color: var(--pink-4);
+      margin-bottom: 6px;
+    }
+
+    .pinky-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      margin-bottom: 26px;
+    }
+
+    /* The promise text */
+    .promise-text {
+      font-family: var(--font-hand);
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      color: var(--text-mid);
+      margin-bottom: 24px;
+      line-height: 1.65;
+      font-style: italic;
+    }
+
+    /* Custom checkbox + label row */
+    .pinky-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* Hide native checkbox */
+    #pinky-check { display: none; }
+
+    .pinky-check-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    /* Custom checkbox box */
+    .pinky-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 2px solid var(--pink-3);
+      background: rgba(255, 214, 231, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s, border-color 0.25s, transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .pinky-box .checkmark {
+      font-size: 1.2rem;
+      transform: scale(0);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Checked state */
+    #pinky-check:checked + .pinky-check-label .pinky-box {
+      background: linear-gradient(135deg, var(--pink-3), var(--pink-4));
+      border-color: var(--pink-4);
+      transform: scale(1.1);
+    }
+
+    #pinky-check:checked + .pinky-check-label .pinky-box .checkmark {
+      transform: scale(1);
+    }
+
+    /* Pinky finger emoji */
+    .pinky-emoji {
+      font-size: 2.8rem;
+      margin-bottom: 4px;
+      display: block;
+      animation: swingFinger 2.5s ease-in-out infinite;
+    }
+
+    @keyframes swingFinger {
+      0%, 100% { transform: rotate(-8deg); }
+      50%       { transform: rotate(8deg);  }
+    }
+
+    /* ============================================================
+       MAGICAL SPARKLE OVERLAY (triggered by pinky swear)
+       ============================================================ */
+    #magic-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    /* Each magic particle */
+    .magic-particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: magicFloat var(--dur) ease-out forwards;
+    }
+
+    @keyframes magicFloat {
+      0%   { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* Golden glow ring on screen edge */
+    .glow-ring {
+      position: fixed;
+      inset: -6px;
+      border-radius: 0;
+      pointer-events: none;
+      z-index: 9998;
+      border: 6px solid transparent;
+      animation: glowRingPulse 2.4s ease-out forwards;
+    }
+
+    @keyframes glowRingPulse {
+      0%   { box-shadow: inset 0 0 0 0 rgba(245,200,66,0); border-color: transparent; }
+      20%  { box-shadow: inset 0 0 80px 40px rgba(245,200,66,0.22); border-color: rgba(245,200,66,0.45); }
+      60%  { box-shadow: inset 0 0 60px 30px rgba(255,133,184,0.18); border-color: rgba(255,133,184,0.4); }
+      100% { box-shadow: inset 0 0 0 0 rgba(245,200,66,0); border-color: transparent; opacity: 0; }
+    }
+
+    /* Pinky result message */
+    .pinky-result {
+      margin-top: 18px;
+      font-family: var(--font-hand);
+      font-size: 1.15rem;
+      color: var(--pink-4);
+      min-height: 30px;
+      transition: opacity 0.4s;
+      opacity: 0;
+    }
+
+    .pinky-result.visible { opacity: 1; }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .site-footer {
+      text-align: center;
+      margin-top: 54px;
+      padding: 0 16px 40px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      letter-spacing: 0.04em;
+    }
+
+    .site-footer .footer-heart {
+      color: var(--pink-3);
+      animation: heartBeat 1.2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    /* ============================================================
+       UTILITY ANIMATIONS
+       ============================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* View transition */
+    .fade-out {
+      animation: fadeOut 0.5s ease forwards;
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: scale(0.97); }
+    }
+
+    .fade-in-view {
+      animation: fadeIn 0.7s ease 0.3s both;
+    }
+
+    /* ============================================================
+       RESPONSIVE TWEAKS
+       ============================================================ */
+    @media (max-width: 480px) {
+      #login-card { padding: 32px 22px 28px; }
+
+      /* Polaroids slightly smaller on very small screens */
+      .polaroid { width: clamp(120px, 42vw, 165px); }
+
+      /* Stack heart connector inline on very tiny screens */
+      .polaroid-section { gap: 14px; }
+    }
+
+    /* Ensure polaroids ALWAYS stay side-by-side (as requested) */
+    @media (max-width: 360px) {
+      .polaroid { width: 42vw; padding: 10px 10px 44px; }
+      .heart-connector { gap: 4px; }
+      .heart-beat { font-size: 1.8rem; }
+    }
+
+    /* Audio controls (optional, hidden by default) */
+    #bg-audio { display: none; }
+
+    /* Mute button */
+    #mute-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--pink-2);
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(8px);
+      font-size: 1.3rem;
+      cursor: pointer;
+      z-index: 100;
+      display: none; /* shown after login */
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(200,70,130,0.18);
+      transition: transform 0.2s;
+    }
+
+    #mute-btn:hover { transform: scale(1.12); }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       SAKURA CANVAS — falling petals drawn here by JS
+       ============================================================ -->
+  <canvas id="sakura-canvas"></canvas>
+
+  <!-- ============================================================
+       HIDDEN BACKGROUND AUDIO
+       🎵 CHANGE 'src' BELOW to your romantic .mp3 / .ogg file path
+          e.g. src="song.mp3"   or   a hosted URL
+       ============================================================ -->
+  <audio id="bg-audio" loop>
+    <source src="WIFTY.m4A" type="audio/mpeg" />
+   
+  </audio>
+
+  <!-- ============================================================
+       MAGIC OVERLAY — particles injected here by JS
+       ============================================================ -->
+  <div id="magic-overlay"></div>
+
+  <!-- ============================================================
+       VIEW 1: LOGIN SCREEN
+       ============================================================ -->
+  <div id="login-view" class="view">
+    <div id="login-card">
+
+      <span class="login-emoji">🌸 🤍 🌸</span>
+
+      <h1>Welcome Home,<br/>My Love💌</h1>
+      <p class="subtitle">A little secret place, just for us.</p>
+
+      <!-- Username field -->
+      <div class="field-group">
+        <label for="username">Your Name</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Type your full name…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <!-- Password field -->
+      <div class="field-group">
+        <label for="password">Secret Code</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Your special numbers…"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Error message -->
+      <div id="login-error">
+        💔 Hmm, that doesn't seem right. Try again, my dear~
+      </div>
+
+      <!-- Login button -->
+      <button id="login-btn" onclick="handleLogin(event)">
+        Enter Our World 🌸
+      </button>
+
+      <p class="login-hint">
+        Only two hearts know the way in ✨
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       VIEW 2: MAIN LDR DASHBOARD
+       ============================================================ -->
+  <div id="main-view" class="view">
+
+    <!-- ---- HEADER ---- -->
+    <header class="site-header">
+      <div class="greeting-tag">Our Little World 🌸</div>
+      <h1 id="welcome-heading">Hello, Mitha 💖</h1>
+      <!-- 
+        ↑ This heading is updated dynamically by JS based on who logged in.
+          It will show the greeting for the logged-in person.
+      -->
+      <p>Jarak yang jauh dan waktu yang lama, hati kita berdua kan menuju muara yang sama</p>
+      <div id="date-badge">
+        📅 <span id="live-date"></span>
+      </div>
+    </header>
+
+    <!-- ---- POLAROID SECTION ---- -->
+    <section class="polaroid-section">
+
+      <!-- Polaroid 1 — HAAZIQ -->
+      <div class="polaroid tilt-left">
+        
+        <img class="polaroid-img" src="gweh.jpg" alt="Haaziq" /> ୨ৎ
+        
+        <div class="polaroid-label"> Mas Haaziq 🌙</div>
+      </div>
+
+      <!-- Heart connector -->
+      <div class="heart-connector">
+        <div class="heart-beat" title="Kita sama-sama terus yhh sayangkuu">💗</div>
+        <div class="distance-label">Always<br/>Together</div>
+      </div>
+
+      <!-- Polaroid 2 — MIRZA -->
+      <div class="polaroid tilt-right">
+        <!--
+          ============================================================
+          🖼️  REPLACE: Change the src below to Mirza's photo URL
+              e.g. src="mirza.jpg"
+              To use a real image: DELETE the .polaroid-placeholder div
+              and UNCOMMENT the <img> tag.
+          ============================================================
+        -->
+        <img class="polaroid-img" src="sayangkuu.jpg" alt="Mirza" /> -`♡´-
+        
+        <div class="polaroid-label">Dek Mitha Tersayanggg 🌸</div>
+      </div>
+
+    </section>
+
+    <!-- ---- POETRY SECTION ---- -->
+    <section class="poetry-card">
+      <div class="poetry-tag">✍️ From the Heart</div>
+      <h2 class="poetry-title">Seporsi Rindu untuk Kekasihku<br/><small style="font-size:0.65em;color:var(--text-soft);">(A Measure of Longing for My Love)</small></h2>
+
+      <div class="poem-body">Menetaplah di hatiku selalu 
+        hingga kelopak terakhir jiwaku 
+        gugur terbawa angin
+        Bersamalah selalu kita berdua 
+        hingga angin tak mampu lagi 
+        menggugurkan dedaunan, 
+        hingga tiada lagi yang bisa memisahkan.
+        <br>
+        Mekarlah selalu dalam hatiku
+        layaknya taman bunga 
+        yang bermekaran di tengah rerumputan hijau,
+        hingga langit biru sekalipun akan cemburu 
+        dengan senyum teduh yang engkau tebarkan selalu 
+        Izinkan diriku ini 
+        menjadi yang paling beruntung dan bahagia 
+        untuk dapat menjaga senyum manis itu <em>sayangku</em></br>
+      </div>
+
+      <div class="poem-signature">— Untuk cantikku yang gemassshiinn ( ๑ ˃̵ᴗ˂̵)و ♡</div>
+    </section>
+
+    <!-- ---- VIRTUAL PINKY SWEAR SECTION ---- -->
+    <section class="pinky-section">
+      <span class="pinky-emoji">ᯓ ✈︎ ⋆°•☁︎</span>
+      <h2 class="pinky-title">Kita buat janji yhh sayangggkuuu</h2>
+      <h3 class="pinky-subtitle">𐙚⋆°｡⋆♡</h3>
+      <p class="pinky-subtitle">Virtual Pinky Swear · just between us</p>
+
+      <!--
+        ============================================================
+        💬  REPLACE: Change the promise text below to your own words.
+        ============================================================
+      -->
+      <p class="promise-text">
+        "I promise to always love you, come what may,<br/>
+        to choose you completely, every single day,<br/>
+        No matter the distance, or the storms we see,<br/>
+        you are always, always worth it to me."
+      </p>
+
+      <!-- Custom checkbox -->
+      <div class="pinky-toggle-row">
+        <input type="checkbox" id="pinky-check" onchange="handlePinkySwear(this)" />
+        <label class="pinky-check-label" for="pinky-check">
+          <span class="pinky-box">
+            <span class="checkmark">🤙</span>
+          </span>
+          I Promise 🩷
+        </label>
+      </div>
+
+      <!-- Result message shown after swear -->
+      <p class="pinky-result" id="pinky-result">
+        Janji sudah tersimpan di bintang 🌟✨
+      </p>
+    </section>
+
+    <!-- ---- FOOTER ---- -->
+    <footer class="site-footer">
+      Dibuat dengan sepenuh hati <span class="footer-heart">💗</span> untuk cantikku, Dek Mitha tersayang 𓆩❤︎𓆪 <br/>
+      <span style="margin-top:6px;display:block;">🌸 Always & Forever 🌸</span>
+    </footer>
+
+  </div><!-- end #main-view -->
+
+  <!-- Mute/Unmute button (fixed, shown after login) -->
+  <button id="mute-btn" onclick="toggleMute()" title="Toggle music">🎵</button>
+
+  <script>
+    /* ============================================================
+       SECTION 1 — CREDENTIALS
+       Change usernames / passwords here if needed.
+       ============================================================ */
+    const CREDENTIALS = {
+      "Muhammad Haaziq Bujang Syarif": { password: "091105", greeting: "Hello, Haaziq! 🌙" },
+      "Mirza Paramitha Utami":          { password: "210626", greeting: "Alooo, Cantikkuu ! 🌸"  }
+    };
+
+    /* ============================================================
+       SECTION 2 — LOGIN LOGIC
+       ============================================================ */
+    function handleLogin(event) {
+      // Ripple effect on button
+      const btn = document.getElementById('login-btn');
+      const ripple = document.createElement('span');
+      ripple.classList.add('ripple');
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${event.clientX - rect.left - size/2}px;top:${event.clientY - rect.top - size/2}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+
+      const usernameInput = document.getElementById('username').value.trim();
+      const passwordInput = document.getElementById('password').value.trim();
+      const errorBox      = document.getElementById('login-error');
+
+      // Reset error
+      errorBox.style.display = 'none';
+      errorBox.style.animation = 'none';
+
+      // Validate
+      const user = CREDENTIALS[usernameInput];
+      if (!user || user.password !== passwordInput) {
+        // Show error with re-triggered shake animation
+        errorBox.style.display = 'block';
+        void errorBox.offsetWidth; // reflow to restart animation
+        errorBox.style.animation = 'shakeX 0.4s ease';
+        return;
+      }
+
+      // ✅ Credentials correct → transition to main view
+      // Important: calling .play() here satisfies browser autoplay policy
+      // because it happens inside a user-gesture handler (button click).
+      const audio = document.getElementById('bg-audio');
+      audio.play().catch(() => {/* browser may still block, mute btn still works */});
+
+      // Update the welcome heading for whoever logged in
+      document.getElementById('welcome-heading').textContent = user.greeting + ' 💖';
+
+      // Animate out login view
+      const loginView = document.getElementById('login-view');
+      loginView.classList.add('fade-out');
+
+      setTimeout(() => {
+        loginView.style.display = 'none';
+
+        const mainView = document.getElementById('main-view');
+        mainView.style.display = 'flex';
+        mainView.classList.add('fade-in-view');
+
+        // Show mute button
+        document.getElementById('mute-btn').style.display = 'flex';
+
+        // Start live date
+        updateLiveDate();
+        setInterval(updateLiveDate, 60000);
+      }, 500);
+    }
+
+    // Allow pressing Enter to submit login
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const loginView = document.getElementById('login-view');
+        if (loginView.style.display !== 'none') {
+          handleLogin({ clientX: 0, clientY: 0 });
+        }
+      }
+    });
+
+    /* ============================================================
+       SECTION 3 — LIVE DATE
+       ============================================================ */
+    function updateLiveDate() {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('live-date').textContent = now.toLocaleDateString('id-ID', options);
+    }
+
+    /* ============================================================
+       SECTION 4 — MUTE / UNMUTE
+       ============================================================ */
+    let isMuted = false;
+    function toggleMute() {
+      const audio = document.getElementById('bg-audio');
+      const btn   = document.getElementById('mute-btn');
+      isMuted = !isMuted;
+      audio.muted = isMuted;
+      btn.textContent = isMuted ? '🔇' : '🎵';
+    }
+
+    /* ============================================================
+       SECTION 5 — VIRTUAL PINKY SWEAR MAGIC ✨
+       ============================================================ */
+    function handlePinkySwear(checkbox) {
+      const result = document.getElementById('pinky-result');
+      if (checkbox.checked) {
+        // Show result message
+        result.classList.add('visible');
+        // Fire the magic burst!
+        fireMagicBurst();
+      } else {
+        result.classList.remove('visible');
+      }
+    }
+
+    /**
+     * fireMagicBurst()
+     * Creates a dramatic shower of golden sparkles, hearts, and sakura
+     * petals bursting from the center of the screen, plus a glowing border ring.
+     */
+    function fireMagicBurst() {
+      const overlay = document.getElementById('magic-overlay');
+      overlay.innerHTML = ''; // clear previous particles
+
+      // ---- Glow ring on screen edge ----
+      const ring = document.createElement('div');
+      ring.classList.add('glow-ring');
+      overlay.appendChild(ring);
+      setTimeout(() => ring.remove(), 2600);
+
+      // ---- Particle config ----
+      const emojis  = ['✨','💗','🌸','💛','⭐','💫','🌷','💝','🌟','🤍','🌺','💞'];
+      const count   = 80; // number of particles
+      const cx      = window.innerWidth  / 2; // center x
+      const cy      = window.innerHeight / 2; // center y
+
+      for (let i = 0; i < count; i++) {
+        const p   = document.createElement('div');
+        p.classList.add('magic-particle');
+
+        // Random emoji
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+        // Random angle and distance from center
+        const angle    = Math.random() * Math.PI * 2;
+        const distance = 80 + Math.random() * (Math.min(window.innerWidth, window.innerHeight) * 0.55);
+        const tx       = Math.cos(angle) * distance;
+        const ty       = Math.sin(angle) * distance;
+        const dur      = 0.9 + Math.random() * 1.2; // seconds
+        const size     = 14 + Math.random() * 22;
+        const rot      = (Math.random() - 0.5) * 540; // degrees
+
+        p.style.cssText = `
+          left: ${cx}px;
+          top:  ${cy}px;
+          font-size: ${size}px;
+          --tx: ${tx}px;
+          --ty: ${ty}px;
+          --dur: ${dur}s;
+          --rot: ${rot}deg;
+          animation-delay: ${Math.random() * 0.3}s;
+          line-height: 1;
+        `;
+
+        overlay.appendChild(p);
+        // Remove particle after animation completes
+        setTimeout(() => p.remove(), (dur + 0.35) * 1000);
+      }
+
+      // ---- Extra large gold bursts from corners ----
+      const corners = [
+        { left: '5%', top: '5%' },
+        { left: '90%', top: '5%' },
+        { left: '5%', top: '88%' },
+        { left: '90%', top: '88%' },
+      ];
+      corners.forEach((pos, idx) => {
+        setTimeout(() => {
+          for (let j = 0; j < 10; j++) {
+            const p2 = document.createElement('div');
+            p2.classList.add('magic-particle');
+            p2.textContent = ['✨','💛','🌟','💫'][j % 4];
+            const angle = Math.random() * Math.PI * 2;
+            const dist  = 40 + Math.random() * 120;
+            const dur2  = 0.7 + Math.random() * 0.8;
+            p2.style.cssText = `
+              left: ${pos.left};
+              top:  ${pos.top};
+              font-size: ${12 + Math.random() * 16}px;
+              --tx: ${Math.cos(angle)*dist}px;
+              --ty: ${Math.sin(angle)*dist}px;
+              --dur: ${dur2}s;
+              --rot: ${(Math.random()-0.5)*360}deg;
+              line-height:1;
+            `;
+            overlay.appendChild(p2);
+            setTimeout(() => p2.remove(), dur2 * 1300);
+          }
+        }, idx * 120);
+      });
+    }
+
+    /* ============================================================
+       SECTION 6 — SAKURA CANVAS ANIMATION
+       Lightweight, pure JS canvas — no external libraries.
+       ============================================================ */
+    (function initSakura() {
+      const canvas = document.getElementById('sakura-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      // Petal colors — soft pinks and whites
+      const COLORS = ['#ffb7d5','#ffc8df','#ffd6e7','#ffe0ee','#fff0f7','#ffa0c8','#ff85b5'];
+
+      let petals = [];
+      let W, H;
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      /* Create a single petal object */
+      function createPetal(randomY) {
+        return {
+          x:      Math.random() * W,
+          y:      randomY !== undefined ? randomY : -20,
+          size:   4 + Math.random() * 9,          // radius
+          speedY: 0.8 + Math.random() * 1.4,      // fall speed
+          speedX: (Math.random() - 0.5) * 0.6,    // horizontal drift
+          angle:  Math.random() * Math.PI * 2,    // rotation angle
+          spin:   (Math.random() - 0.5) * 0.04,   // spin speed
+          opacity:0.55 + Math.random() * 0.45,
+          color:  COLORS[Math.floor(Math.random() * COLORS.length)],
+          sway:   Math.random() * Math.PI * 2,    // sway phase
+          swaySpeed: 0.012 + Math.random() * 0.018,
+          swayAmp:   18 + Math.random() * 22      // sway amplitude px
+        };
+      }
+
+      /* Pre-populate petals across the screen on load */
+      const PETAL_COUNT = 55;
+      for (let i = 0; i < PETAL_COUNT; i++) {
+        petals.push(createPetal(Math.random() * H));
+      }
+
+      /* Draw a simplified petal shape (oval + slight wing) */
+      function drawPetal(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle   = p.color;
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* Animation loop */
+      function animate() {
+        ctx.clearRect(0, 0, W, H);
+
+        petals.forEach((p, i) => {
+          // Sway horizontally
+          p.sway += p.swaySpeed;
+          p.x    += Math.sin(p.sway) * 0.6 + p.speedX;
+          p.y    += p.speedY;
+          p.angle += p.spin;
+
+          // Reset petal when it falls off bottom
+          if (p.y > H + 20) {
+            petals[i] = createPetal(-20);
+          }
+
+          drawPetal(p);
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
+
+  </script>
+</body>
+</html>
